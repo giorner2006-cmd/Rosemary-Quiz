@@ -13,7 +13,7 @@ button{background:linear-gradient(#ff3d9a,#c4105c);color:#fff;cursor:pointer}.bi
 .wrap{position:relative;width:min(78vw,68vh,560px);aspect-ratio:1;margin:20px auto}
 .wheel{width:100%;height:100%;border-radius:50%;border:12px dotted #ffd21f;box-shadow:0 0 50px #ff3d9a;position:relative;transition:transform 5s cubic-bezier(.15,.7,.1,1)}
 .wheel div{position:absolute;inset:0;padding-top:7%;font:1.1rem "Lilita One",system-ui;text-shadow:0 2px 3px #000}
-.pin{position:absolute;top:-14px;left:50%;margin-left:-20px;border:20px solid transparent;border-top:44px solid #fff;z-index:2}#qr{background:#fff;padding:12px;width:240px;margin:auto}</style></head><body><main id="app"></main>
+.pin{position:absolute;top:-14px;left:50%;margin-left:-20px;border:20px solid transparent;border-top:44px solid #fff;z-index:2}#qr{background:#fff;padding:12px;width:240px;margin:auto}#coin{width:180px;height:180px;margin:30px auto;position:relative;transform-style:preserve-3d;transition:transform 5s}#coin div{position:absolute;inset:0;border-radius:50%;background:#ffd21f;font-size:100px;line-height:180px;backface-visibility:hidden}#coin .back{background:#3df0ff;transform:rotateY(180deg)}#pk{position:relative;height:50vh;background:radial-gradient(#ffd21f 4px,transparent 5px) 0 0/11.1% 10%}#pk b{position:absolute;top:0;margin-left:-20px;width:40px;height:40px;border-radius:50%;background:#ff3d9a;font-size:13px;line-height:40px;transition:.6s cubic-bezier(.5,-.4,.5,1.4)}.slots,.grid{display:grid;gap:6px}.slots{grid-template-columns:repeat(9,1fr);font-size:14px;background:#1769ff}.grid{grid-template-columns:repeat(5,1fr)}.grid button{padding:8px 0;font-size:14px}.tile{background:#8a2be2;border-radius:10px;padding:16px 0}</style></head><body><main id="app"></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -41,13 +41,43 @@ const rank=()=>sorted().slice(0,10).map((p,i)=>`<div class="row">${i+1}.${face(p
 const winners=u=>`<div class="wins">${u.filter(x=>pl[x]).slice(0,6).map(x=>`<div class="win">${face(pl[x])}<h2>${esc(pl[x].name)}</h2></div>`).join("")}</div>`;
 const wheel=(names,cols)=>{const n=names.length,d=360/n;return`<div class="wrap"><div class="pin"></div><div class="wheel" id="wh" style="background:conic-gradient(${names.map((_,i)=>`${cols[i%cols.length]} ${i*d}deg ${(i+1)*d}deg`).join()})">${names.map((t,i)=>`<div style="transform:rotate(${(i+.5)*d}deg)">${esc(t)}</div>`).join("")}</div></div>`};
 const spinTo=(i,n)=>setTimeout(()=>{const w=document.getElementById("wh");if(w)w.style.transform=`rotate(${2160-(i+.5)*360/n}deg)`},80);
+const LV=[{"Cultura generale": [["In che anno è caduto il Muro di Berlino?", "1989", "1987", "1991", "1985"]], "Geografia": [["Qual è la capitale del Canada?", "Ottawa", "Toronto", "Montréal", "Vancouver"]], "Personaggi famosi": [["Chi fu il primo presidente della Repubblica Italiana eletto dal Parlamento nel 1948?", "Luigi Einaudi", "Enrico De Nicola", "Alcide De Gasperi", "Giovanni Gronchi"]], "Musica": [["Chi ha composto l’opera “Norma”?", "Bellini", "Donizetti", "Rossini", "Verdi"]], "Sesso": [["Quale virus è collegato al tumore del collo dell’utero?", "Papillomavirus", "Rotavirus", "Rhinovirus", "Norovirus"]]}, {"Cultura generale": [["Quale elemento ha numero atomico 26?", "Ferro", "Rame", "Zinco", "Nichel"]], "Geografia": [["Quale di questi Paesi non ha sbocco sul mare?", "Paraguay", "Uruguay", "Ecuador", "Suriname"]], "Personaggi famosi": [["In che anno Grazia Deledda ricevette il Nobel per la letteratura (anno di riferimento)?", "1926", "1906", "1934", "1959"]], "Musica": [["Quale compositore scrisse “La sagra della primavera”?", "Stravinskij", "Prokof’ev", "Debussy", "Ravel"]], "Sesso": [["Quante coppie di cromosomi ha di norma una cellula umana?", "23", "22", "24", "46"]]}, {"Cultura generale": [["In che anno fu firmata la pace di Vestfalia?", "1648", "1618", "1659", "1713"]], "Geografia": [["Qual è il lago più profondo del mondo?", "Bajkal", "Tanganica", "Superiore", "Vittoria"]], "Personaggi famosi": [["Chi dipinse “Il giardino delle delizie”?", "Hieronymus Bosch", "Pieter Bruegel", "Jan van Eyck", "Albrecht Dürer"]], "Musica": [["Qual è il numero d’opera della Nona sinfonia di Beethoven?", "125", "67", "92", "135"]], "Sesso": [["Quale scienziato pubblicò nel 1948 un celebre rapporto sulla sessualità maschile?", "Alfred Kinsey", "William Masters", "Sigmund Freud", "Havelock Ellis"]]}];
+// ---------- bonus: i moltiplicatori valgono su una base fissa di 100 punti
+const GAMES=["Coin Flip","Pachinko","Crazy Wheel","Cash Hunt"],SLOT=[-100,200,50,0,1000,100,-50,500,200];
+const W1=["x2","x3","PENALITÀ","x5","x2","x10","x3","x20","CRAZY TIME"],W2=["x2","x3","x5","x10","x20","x50","-100","JACKPOT"],PICK=["x2","x3","x5","x10","x20","CRAZY TIME"];
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const lab=v=>(v>0?"+":"")+v;
+const opts=g=>g===0?["⭐ Stella","🌙 Luna"]:g===1?[1,2,3,4,5].map(x=>"Posizione "+x):g===2?PICK:Array.from({length:25},(_,i)=>["🍒","⭐","🍀","🔔","💎"][i%5]+" "+(i+1));
+let rd=1,turn=0;
+function resolve(){if(st.phase!=="pick")return;const g=st.game,ch=ans[st.id]||{},res={},pts={};
+if(g===0){res.face=rnd([0,1]);res.m=[rnd([2,2,3,3,5,10]),rnd([2,2,3,3,5,10])]}
+if(g===2){res.i=Math.floor(Math.random()*W1.length);if(W1[res.i]==="CRAZY TIME")res.j=Math.random()<.02?7:Math.floor(Math.random()*7)}
+if(g===3)res.grid=shuf([50,50,50,50,50,100,100,100,100,200,200,200,200,200,300,300,500,1000,2000,3000,-50,-50,-100,-100,-200]);
+for(const u in ch){if(!pl[u])continue;const k=ch[u].k;let v=0;
+if(g===0)v=k===res.face?100*res.m[k]:0;
+if(g===1){let x=k*2;const path=[x];for(let r=0;r<8;r++){x+=x<=0?1:x>=8?-1:rnd([-1,1]);path.push(x)}(res.paths=res.paths||{})[u]=path;v=SLOT[x]}
+if(g===2){const w=W1[res.i];if(w==="PENALITÀ")v=-50;else if(w===PICK[k])v=w==="CRAZY TIME"?[200,300,500,1000,2000,5000,-100,10000][res.j]:100*+w.slice(1)}
+if(g===3)v=res.grid[k];
+pts[u]=Math.max(v,-pl[u].score)}
+const s={phase:"bonus",game:g,id:st.id,res,pts};set(s);
+timer=setTimeout(()=>{const up={state:{...s,done:true}};for(const u in pts)if(pl[u])up[`players/${u}/score`]=pl[u].score+pts[u];root.update(up)},res.j!==undefined?14000:8000)}
+function show(){const g=st.game,r=st.res;
+if(st.done)return`<h1>${GAMES[g]}</h1><h2>${g===0?"È uscita "+opts(0)[r.face]:g===2?"Uscito "+W1[r.i]+(r.j!==undefined?" → "+W2[r.j]:""):"Ecco i risultati"}</h2>`+Object.keys(st.pts||{}).filter(u=>pl[u]).map(u=>`<div class="row">${face(pl[u])}<span>${esc(pl[u].name)}</span><span>${lab(st.pts[u])}</span></div>`).join("")+`<h3>Classifica</h3>`+rank();
+if(g===0){setTimeout(()=>{const c=document.getElementById("coin");if(c){c.style.transform=`rotateY(${2160+r.face*180}deg)`}},80);return`<h1>Coin Flip</h1><h2>⭐ x${r.m[0]} contro 🌙 x${r.m[1]}</h2><div id="coin"><div>⭐</div><div class="back">🌙</div></div>`}
+if(g===1){const P=r.paths||{},ids=Object.keys(P);for(let s=1;s<9;s++)setTimeout(()=>ids.forEach((u,n)=>{const b=document.getElementById("b"+n);if(b){b.style.left=(P[u][s]+.5)*100/9+"%";b.style.top=s*10+"%"}}),s*700);
+return`<h1>Pachinko</h1><div id="pk">${ids.map((u,n)=>`<b id="b${n}" style="left:${(P[u][0]+.5)*100/9}%">${esc((pl[u]||{}).name||"").slice(0,3)}</b>`).join("")}</div><div class="slots">${SLOT.map(v=>`<span>${lab(v)}</span>`).join("")}</div>`}
+if(g===2){spinTo(r.i,W1.length);if(r.j!==undefined)setTimeout(()=>{app.innerHTML=`<h1>🔥 CRAZY TIME 🔥</h1>`+wheel(W2,COL);spinTo(r.j,W2.length)},6500);return`<h1>Crazy Wheel</h1>`+wheel(W1,COL)}
+setTimeout(()=>document.querySelectorAll(".tile").forEach((t,i)=>setTimeout(()=>{t.textContent=lab(r.grid[i]);t.style.background=r.grid[i]<0?"#e0262f":"#12964a"},i*150)),3000);
+return`<h1>Cash Hunt</h1><div class="grid">${opts(3).map(t=>`<div class="tile">${t}</div>`).join("")}</div>`}
 // ---------- motore del gioco: gira sul computer della TV
 const set=s=>root.child("state").set(s);
-function fresh(){pools={};for(const c in DB)pools[c]=shuf(DB[c]);songs=shuf(SONGS);sn=0}
-function spin(){const can=SEG.filter(c=>c==="Canzone"?songs.length:pools[c].length);if(!can.length)return set({phase:"end"});
-const c=shuf(can)[0],id=++rid;set({phase:"spin",id,seg:SEG.indexOf(c)});
+function fresh(){rd=1;turn=0;pools={};for(const c in DB)pools[c]=shuf(DB[c]);songs=shuf(SONGS);sn=0}
+function spin(){if(turn===4){turn=5;return set({phase:"pick",id:++rid,game:rd-1})}
+if(turn===5){if(rd===4)return set({phase:"end",id:++rid});rd++;turn=0}
+const P=rd===1?pools:LV[rd-2],can=SEG.filter(c=>c==="Canzone"?songs.length:(P[c]||[]).length);if(!can.length)return set({phase:"end"});turn++;
+const c=shuf(can)[0],id=++rid;set({phase:"spin",id,rd,seg:SEG.indexOf(c)});
 timer=setTimeout(()=>{if(c==="Canzone")return music(id);
-const r=pools[c].pop(),o=shuf(r.slice(1));key=o.indexOf(r[1]);set({phase:"q",id,cat:c,q:r[0],o,at:NOW});timer=setTimeout(reveal,20500)},6500)}
+const r=rd===1?pools[c].pop():LV[rd-2][c][0],o=shuf(r.slice(1));key=o.indexOf(r[1]);set({phase:"q",id,cat:c,q:r[0],o,at:NOW});timer=setTimeout(reveal,20500)},6500)}
 function music(id){const t=songs.pop();set({phase:"music",id,n:++sn,song:SONGS.indexOf(t)})}
 function reveal(){if(st.phase!=="q"||scored===st.id)return;scored=st.id;clearTimeout(timer);
 const a=ans[st.id]||{},up={},pts={};
@@ -56,24 +86,27 @@ up.state={...st,phase:"reveal",k:key,pts};root.update(up)}
 function run(c){const p=st.phase,u=buzz[st.id];
 if(c==="reset"){clearTimeout(timer);fresh();return root.set({state:{phase:"lobby"}})}
 if(c==="end"){clearTimeout(timer);return set({phase:"end",id:++rid})}
-if(c==="next"){if(p==="spin")return;if(p==="q")return reveal();if(p==="music"&&!st.shown)return set({...st,shown:true});return spin()}
+if(c==="next"){if(p==="spin"||p==="bonus"&&!st.done)return;if(p==="pick")return resolve();if(p==="q")return reveal();if(p==="music"&&!st.shown)return set({...st,shown:true});return spin()}
 if(p!=="music"||st.shown||!u||!pl[u])return;
 if(c==="ok")return root.update({[`players/${u}/score`]:pl[u].score+1000,state:{...st,shown:true,winId:u}});
 root.child("buzz/"+st.id).remove();set({...st,no:{...(st.no||{}),[u]:1}})}
 function tv(){const p=st.phase,n=Object.keys(ans[st.id]||{}).length;
-const s=JSON.stringify([st,p==="spin"||p==="end"?0:[pl,buzz],n]);if(s===sig)return;sig=s;let h="";
+const s=JSON.stringify([st,p==="spin"||p==="end"||p==="bonus"?0:[pl,buzz],n]);if(s===sig)return;sig=s;let h="";
 if(p==="lobby")h=title+`<h2>Inquadra e gioca!</h2><div id="qr"></div><div class="wins">${Object.values(pl).map(x=>`<div>${face(x)}<br>${esc(x.name)}</div>`).join("")}</div>`;
-if(p==="spin")h=`<h2>Gira la ruota!</h2>`+wheel(SEG,COL);
+if(p==="spin")h=`<h2>Round ${st.rd} di 4</h2>`+wheel(SEG,COL);
 if(p==="q"||p==="reveal")h=`<h3>${esc(st.cat)}</h3><h2>${esc(st.q)}</h2><div class="ans">${st.o.map((t,k)=>`<div class="a a${k} ${p==="reveal"&&k!==st.k?"dim":""}">${L[k]}. ${esc(t)}</div>`).join("")}</div>`+(p==="q"?`<p>Risposte: ${n}</p>`:`<h2>Hanno indovinato</h2>`+(winners(Object.keys(st.pts||{}).sort((a,b)=>st.pts[b]-st.pts[a]))||"")+rank());
 if(p==="music"){const b=pl[buzz[st.id]];h=`<h1>Indovina la canzone</h1>`+(st.shown?`<h2>${esc(SONGS[st.song])}</h2>`+(st.winId?winners([st.winId]):"")+rank():b?`<div class="win">${face(b)}<h2>Risponde ${esc(b.name)}</h2></div>`:`<h2>Prenotatevi dal telefono!</h2>`)}
 if(p==="end"){const top=sorted().slice(0,10);if(!top.length)h=title;else{const w=top[0],names=shuf(top.map(x=>x.name)),i=names.indexOf(w.name);
 h=`<h2>Il vincitore è…</h2>`+wheel(names,COL);setTimeout(()=>{app.innerHTML=`<h1>Ha vinto ${esc(w.name)}!</h1><div class="win">${face(w)}</div>`+rank()},6500);app.innerHTML=h;return spinTo(i,names.length)}}
+if(p==="pick")h=`<h1>Bonus: ${GAMES[st.game]}</h1><h2>Scegliete dal telefono!</h2><p>Scelte: ${n}</p>`;
+if(p==="bonus")h=show();
 app.innerHTML=h;
 if(p==="spin")spinTo(st.seg,SEG.length);
 if(p==="lobby")new QRCode("qr",{text:location.href.split("#")[0],width:240,height:240})}
 // ---------- regia (presentatore e DJ)
 const send=c=>root.child("cmd").set({c,t:Math.random()});
 function regia(){const p=st.phase,b=pl[buzz[st.id]];let h=`<h2>Regia</h2><p>${Object.keys(pl).length} giocatori</p>`;
+if(p==="pick")h+=`<h3>Bonus: AVANTI per lanciare (scelte: ${Object.keys(ans[st.id]||{}).length})</h3>`;
 if(p==="q")h+=`<p>${esc(st.q)}<br>Risposte: ${Object.keys(ans[st.id]||{}).length}</p>`;
 if(p==="music")h+=`<h3>Metti questa canzone</h3><h2>${esc(SONGS[st.song])}</h2>`+(b&&!st.shown?`<h2>PAUSA! Risponde ${esc(b.name)}</h2><button id="ok">Giusta</button><button id="no">Sbagliata</button>`:"");
 h+=`<button class="big" id="next">${p==="spin"?"La ruota gira…":"AVANTI"}</button><button id="end">Classifica finale</button><button id="reset">Nuova partita</button>`;
@@ -89,13 +122,16 @@ const box=(ok,t)=>`<h2 class="a a${ok?3:0}">${t}</h2>`;
 if(p==="q"){h+=(ans[st.id]||{})[me]?"<h2>Risposta inviata!</h2>":`<h2>${esc(st.q)}</h2>${st.o.map((t,k)=>`<button class="a a${k}" data-k="${k}">${L[k]}. ${esc(t)}</button>`).join("")}`}
 else if(p==="reveal"){const w=(st.pts||{})[me];h+=(w?box(1,"Giusta! +"+w+" punti"):box(0,((ans[st.id]||{})[me]?"Sbagliata":"Non hai risposto")+". Era: "+esc(st.o[st.k])))+rank()}
 else if(p==="music"){const b=buzz[st.id];h+=st.shown?(st.winId===me?box(1,"Giusta! +1000 punti"):"")+`<p>Era: ${esc(SONGS[st.song])}</p>`+rank():b?`<h2>${b===me?"Tocca a te: di’ il titolo!":"Prenotato da un altro"}</h2>`:(st.no||{})[me]?"<h2>Per questo brano sei fuori</h2>":`<button class="big" id="bz" style="height:45vh">PRENOTA</button>`}
+else if(p==="pick"){const c=(ans[st.id]||{})[me];h+=`<h2>${GAMES[st.game]}</h2>`+(c?`<h3>Hai scelto ${opts(st.game)[c.k]}</h3>`:`<div class="${st.game===3?"grid":""}">${opts(st.game).map((t,k)=>`<button data-p="${k}">${t}</button>`).join("")}</div>`)}
+else if(p==="bonus")h+=st.done?`<h2 class="a a${(st.pts||{})[me]>0?3:0}">${lab((st.pts||{})[me]||0)} punti</h2>`+rank():"<h2>Guarda la TV!</h2>";
 else if(p==="end")h+="<h2>Guarda la TV!</h2>";else h+=`<h2>${p==="spin"?"La ruota gira…":"Sei dentro! Aspetta il via"}</h2>`;
 app.innerHTML=h;
 app.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{if(Date.now()+off-st.at<20000)root.child(`answers/${st.id}/${me}`).set({k:+b.dataset.k,t:NOW})});
+app.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>root.child(`answers/${st.id}/${me}`).set({k:+b.dataset.p}));
 on("bz",()=>root.child("buzz/"+st.id).transaction(v=>v?undefined:me))}
 if(TV){fresh();root.set({state:{phase:"lobby"}})}
 root.on("value",s=>{const d=s.val()||{};st=d.state||{phase:"lobby"};pl=d.players||{};ans=d.answers||{};buzz=d.buzz||{};
 if(!TV)return RG?regia():phone();
 if(d.cmd&&d.cmd.t!==last){last=d.cmd.t;return setTimeout(()=>run(d.cmd.c),0)}
-tv();const ids=Object.keys(pl),a=ans[st.id]||{};if(st.phase==="q"&&ids.length&&ids.every(u=>a[u]))setTimeout(reveal,0)});
+tv();const ids=Object.keys(pl),a=ans[st.id]||{};if(ids.length&&ids.every(u=>a[u])){if(st.phase==="q")setTimeout(reveal,0);if(st.phase==="pick")setTimeout(resolve,0)}});
 </script></body></html>
