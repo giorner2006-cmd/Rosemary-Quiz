@@ -45,44 +45,57 @@ let st={phase:"lobby"},pl={},ans={},buzz={},off=0;
 firebase.database().ref(".info/serverTimeOffset").on("value",s=>off=s.val()||0);
 let me="";try{me=localStorage.getItem("rq")||""}catch(e){}
 if(!me){me=Math.random().toString(36).slice(2,10);try{localStorage.setItem("rq",me)}catch(e){}}
-const rank=()=>Object.values(pl).sort((a,b)=>b.score-a.score).map((p,i)=>`<div class="row"><b>${i+1}. ${esc(p.name)}</b><span>${p.score}</span></div>`).join("");
+const rank=()=>Object.values(pl).sort((a,b)=>b.score-a.score).map((p,i)=>`<div class="row"><b>${i+1}. ${esc(p.name)}</b><span>${p.score} punti</span></div>`).join("");
 // Schermo TV e regia
 let qs=[],qi=-1,si=-1,rid=Date.now(),timer;
 const set=s=>{clearTimeout(timer);root.child("state").set(s)};
 function nextQ(){if(!qs.length)qs=Object.keys(DB).flatMap(c=>shuf(DB[c]).map(r=>[c,r]));
 if(++qi>=qs.length)return set({phase:"end"});const[c,r]=qs[qi],o=shuf(r.slice(1));qs[qi].k=o.indexOf(r[1]);
 set({phase:"q",id:++rid,cat:c,q:r[0],o,at:NOW});timer=setTimeout(reveal,20500)}
-function reveal(){if(st.phase!=="q")return;const k=qs[qi].k,a=ans[st.id]||{};
-for(const u in a)if(a[u].k===k&&pl[u])root.child(`players/${u}/score`).set(pl[u].score+500+Math.round(500*Math.max(0,1-(a[u].t-st.at)/20000)));
-set({...st,phase:"reveal",k})}
-function song(){if(++si>=SONGS.length)return set({phase:"end"});set({phase:"music",id:++rid,n:si+1})}
-function judge(ok){const u=buzz[st.id];if(!u)return;
-if(ok){root.child(`players/${u}/score`).set(pl[u].score+1000);set({...st,title:SONGS[si],win:pl[u].name})}
-else{root.child(`buzz/${st.id}`).remove();set({...st,no:{...(st.no||{}),[u]:1}})}}
+// Punti e risposta vengono salvati insieme
+function reveal(){if(st.phase!=="q"||scored===st.id)return;scored=st.id;clearTimeout(timer);
+const k=qs[qi].k,a=ans[st.id]||{},up={},pts={};
+for(const u in a)if(a[u].k===k&&pl[u]){pts[u]=500+Math.round(500*Math.max(0,1-(a[u].t-st.at)/20000));up[`players/${u}/score`]=pl[u].score+pts[u]}
+up.state={...st,phase:"reveal",k,pts};root.update(up)}
+let files=[],fi=-1,au=null,title="",scored=0;
+const hush=()=>{if(au)au.pause()};
+function song(){let n;
+if(files.length){if(++fi>=files.length)return set({phase:"end"});n=fi;title=files[fi].name.replace(/\.[^.]+$/,"");hush();au=new Audio(URL.createObjectURL(files[fi]));au.play().catch(()=>alert("Non riesco a riprodurre questo file."))}
+else{if(++si>=SONGS.length)return set({phase:"end"});n=si;title=SONGS[si]}
+set({phase:"music",id:++rid,n:n+1,auto:files.length>0})}
+function judge(ok){const u=buzz[st.id];if(!u||!pl[u])return;
+if(ok){root.update({[`players/${u}/score`]:pl[u].score+1000,state:{...st,title,win:pl[u].name,winId:u}})}
+else{root.child(`buzz/${st.id}`).remove();set({...st,no:{...(st.no||{}),[u]:1}});if(au)au.play()}}
 function tv(){let h="";const p=st.phase,who=st.id&&pl[buzz[st.id]];
 if(p==="lobby"){h=head+`<p>Inquadra il codice, scrivi il nome e gioca.</p><div id="qr"></div>`}
 if(p==="q"||p==="reveal"){h=`<h3>${esc(st.cat)}</h3><h2>${esc(st.q)}</h2><div class="ans">${st.o.map((t,k)=>`<div class="a a${k} ${p==="reveal"&&k!==st.k?"dim":""}">${L[k]}. ${esc(t)}</div>`).join("")}</div><p>${p==="q"?"20 secondi! Risposte: "+Object.keys(ans[st.id]||{}).length:""}</p>`}
-if(p==="music"){h=`<h1>Riconosci la canzone</h1><h2>Brano ${st.n}</h2>`+(st.title?`<h2>${esc(st.title)}</h2><p>${st.win?"Punto a "+esc(st.win):""}</p>`:who?`<h2>Risponde ${esc(who.name)}</h2><button id="ok">Giusta</button> <button id="no">Sbagliata</button>`:`<p>Prenotatevi dal telefono!</p><button id="show">Mostra il titolo</button>`)}
+if(p==="music"){h=`<h1>Riconosci la canzone</h1><h2>Brano ${st.n}</h2>`+(st.title?`<h2>${esc(st.title)}</h2><p>${st.win?"Punto a "+esc(st.win):""}</p>`:who?`<h2>Risponde ${esc(who.name)}</h2><button id="ok">Giusta</button> <button id="no">Sbagliata</button>`:`<p>${st.auto?"Prenotatevi dal telefono!":"Nessun file scelto: la musica va avviata a mano. Prenotatevi dal telefono!"}</p><button id="show">Mostra il titolo</button>`)}
 if(p==="end")h=head+"<h2>Classifica finale</h2>";
 if(p!=="q")h+=rank();
-h+=`<button class="go" id="bq">Domanda</button><button class="go" id="bm">Canzone</button><button class="go" id="be">Classifica finale</button><button id="rs">Azzera partita</button>`;
+h+=p==="q"?`<button class="go" id="rv">Mostra la risposta</button>`:`<button class="go" id="bq">Domanda</button><button class="go" id="bm">Canzone</button><button class="go" id="be">Classifica finale</button><button id="rs">Azzera partita</button>`;
 app.innerHTML=h;
 if(p==="lobby")new QRCode("qr",{text:location.href.split("#")[0],width:220,height:220});
-on("bq",nextQ);on("bm",song);on("be",()=>set({phase:"end"}));on("ok",()=>judge(true));on("no",()=>judge(false));
-on("show",()=>set({...st,title:SONGS[si]}));
-on("rs",()=>{clearTimeout(timer);qs=[];qi=si=-1;root.set({state:{phase:"lobby"}})})}
+on("rv",reveal);on("bq",()=>{hush();nextQ()});on("bm",song);on("be",()=>{hush();set({phase:"end"})});on("ok",()=>judge(true));on("no",()=>judge(false));
+on("show",()=>{set({...st,title});if(au)au.play()});
+on("rs",()=>{clearTimeout(timer);hush();qs=[];qi=si=fi=-1;root.set({state:{phase:"lobby"}})})}
 // Telefono del giocatore
 function phone(){const m=pl[me],p=st.phase;
 if(!m){if(document.getElementById("nm"))return;app.innerHTML=head+`<input id="nm" maxlength="20" placeholder="Il tuo nome"><button class="go" id="join">Entra</button>`;
 on("join",()=>{const n=document.getElementById("nm").value.trim();if(n)root.child("players/"+me).set({name:n,score:0})});return}
 let h=`<h2>${esc(m.name)}: ${m.score} punti</h2>`;
-if(p==="q"){const a=(ans[st.id]||{})[me];h+=a?"<p>Risposta inviata!</p>":`<h3>${esc(st.q)}</h3><div class="ans">${st.o.map((t,k)=>`<button class="a a${k}" data-k="${k}">${L[k]}. ${esc(t)}</button>`).join("")}</div>`}
+const esito=(ok,t)=>`<h2 style="color:#fff;background:${ok?"#2c7a45":"#b3362c"};padding:20px;border-radius:12px">${t}</h2>`;
+if(p==="reveal"){const a=(ans[st.id]||{})[me],w=(st.pts||{})[me],giusta=esc(L[st.k]+". "+st.o[st.k]);h+=(w?esito(1,"Risposta giusta! +"+w+" punti"):esito(0,(a?"Risposta sbagliata":"Non hai risposto")+". Era: "+giusta))+rank()}
+else if(p==="music"&&st.title){h+=(st.winId===me?esito(1,"Giusto! +1000 punti"):"")+`<p>Era: ${esc(st.title)}</p>`+rank()}
+else if(p==="q"){const a=(ans[st.id]||{})[me];h+=a?"<p>Risposta inviata!</p>":`<h3>${esc(st.q)}</h3><div class="ans">${st.o.map((t,k)=>`<button class="a a${k}" data-k="${k}">${L[k]}. ${esc(t)}</button>`).join("")}</div>`}
 else if(p==="music"&&!st.title){const b=buzz[st.id];h+=b?`<h2>${b===me?"Tocca a te: rispondi!":"Prenotato da un altro"}</h2>`:(st.no||{})[me]?"<p>Per questo brano sei fuori.</p>":`<button class="go" id="bz" style="height:40vh;font-size:2rem">PRENOTA</button>`}
 else if(p==="end")h+=rank();else h+="<p>Guarda la TV.</p>";
 app.innerHTML=h;
 app.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{if(Date.now()+off-st.at<20000)root.child(`answers/${st.id}/${me}`).set({k:+b.dataset.k,t:NOW})});
 on("bz",()=>root.child("buzz/"+st.id).transaction(v=>v?undefined:me))}
-const draw=()=>TV?tv():phone();
+// Pagina riservata al DJ: indirizzo con #dj
+function dj(){app.innerHTML=`<h1>Regia DJ</h1>`+(st.phase==="music"?(st.auto?`<p>La musica parte dal computer della TV.</p>`:`<h3>Brano ${st.n}: metti ora</h3><h2>${esc(SONGS[st.n-1])}</h2>${buzz[st.id]&&!st.title?"<h2>PAUSA: qualcuno si è prenotato</h2>":""}`):`<p>Aspetta che parta il round musicale.</p>`)}
+const draw=()=>{if(location.hash==="#dj")return dj();if(!TV)return phone();tv();const ids=Object.keys(pl),a=ans[st.id]||{};if(st.phase==="q"&&ids.length&&ids.every(u=>a[u]))reveal()};
+if(TV){const d=document.createElement("label");d.style.cssText="display:block;max-width:760px;margin:auto;padding:16px";d.innerHTML='Canzoni per la serata (file audio dal computer)<input type="file" accept="audio/*" multiple>';d.querySelector("input").onchange=e=>{files=shuf([...e.target.files]);fi=-1};document.body.appendChild(d)}
 root.on("value",s=>{const d=s.val()||{};st=d.state||{phase:"lobby"};pl=d.players||{};ans=d.answers||{};buzz=d.buzz||{};draw()});
 if(TV)root.set({state:{phase:"lobby"}});
 </script></body></html>
