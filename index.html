@@ -13,7 +13,21 @@ button{background:linear-gradient(#ff3d9a,#c4105c);color:#fff;cursor:pointer}.bi
 .wrap{position:relative;width:min(78vw,68vh,560px);aspect-ratio:1;margin:20px auto}
 .wheel{width:100%;height:100%;border-radius:50%;border:12px dotted #ffd21f;box-shadow:0 0 50px #ff3d9a;position:relative;transition:transform 5s cubic-bezier(.15,.7,.1,1)}
 .wheel div{position:absolute;inset:0;padding-top:6%;font:.95rem "Lilita One",system-ui;text-shadow:0 2px 3px #000}
-.pin{position:absolute;top:-14px;left:50%;margin-left:-20px;border:20px solid transparent;border-top:44px solid #fff;z-index:2}#qr{background:#fff;padding:12px;width:240px;margin:auto}#coin{width:180px;height:180px;margin:30px auto;position:relative;transform-style:preserve-3d;transition:transform 5s}#coin div{position:absolute;inset:0;border-radius:50%;background:#ffd21f;font-size:100px;line-height:180px;backface-visibility:hidden}#coin .back{background:#3df0ff;transform:rotateY(180deg)}#pk{position:relative;height:50vh;background:radial-gradient(#ffd21f 4px,transparent 5px) 0 0/11.1% 10%}#pk b{position:absolute;top:0;margin-left:-20px;width:40px;height:40px;border-radius:50%;background:#ff3d9a;font-size:13px;line-height:40px;transition:.6s cubic-bezier(.5,-.4,.5,1.4)}.slots,.grid{display:grid;gap:6px}.slots{grid-template-columns:repeat(9,1fr);font-size:14px;background:#1769ff}.grid{grid-template-columns:repeat(5,1fr)}.grid button{padding:8px 0;font-size:14px}.tile{background:#8a2be2;border-radius:10px;padding:16px 0}.rg{font:500 15px ui-monospace,monospace;text-align:left}.rg button{font:600 15px ui-monospace,monospace;background:#1f2937;border:1px solid #64748b;border-radius:8px;padding:12px 6px}.rg .big{background:#15803d;font-size:1.8rem;padding:24px}.stat,.g4,.g2,.pr{display:grid;gap:6px}.stat,.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}.pr{grid-template-columns:1fr 62px 62px 44px;align-items:center}.stat div,.box{background:#0b1220;border:1px solid #334155;border-radius:8px;padding:8px}.stat b{display:block;font-size:1.5rem;color:#3df0ff}</style></head><body><main id="app"></main>
+.pin{position:absolute;top:-14px;left:50%;margin-left:-20px;border:20px solid transparent;border-top:44px solid #fff;z-index:2}#qr{background:#fff;padding:12px;width:240px;margin:auto}#coin{width:180px;height:180px;margin:30px auto;position:relative;transform-style:preserve-3d;transition:transform 5s}#coin div{position:absolute;inset:0;border-radius:50%;background:#ffd21f;font-size:100px;line-height:180px;backface-visibility:hidden}#coin .back{background:#3df0ff;transform:rotateY(180deg)}#pk{position:relative;height:50vh;background:radial-gradient(#ffd21f 4px,transparent 5px) 0 0/11.1% 10%}#pk b{position:absolute;top:0;margin-left:-20px;width:40px;height:40px;border-radius:50%;background:#ff3d9a;font-size:13px;line-height:40px;transition:.6s cubic-bezier(.5,-.4,.5,1.4)}.slots,.grid{display:grid;gap:6px}.slots{grid-template-columns:repeat(9,1fr);font-size:14px;background:#1769ff}.grid{grid-template-columns:repeat(5,1fr)}.grid button{padding:8px 0;font-size:14px}.tile{background:#8a2be2;border-radius:10px;padding:16px 0}.rg{font:500 15px ui-monospace,monospace;text-align:left}.rg button{font:600 15px ui-monospace,monospace;background:#1f2937;border:1px solid #64748b;border-radius:8px;padding:12px 6px}.rg .big{background:#15803d;font-size:1.8rem;padding:24px}.stat,.g4,.g2,.pr{display:grid;gap:6px}.stat,.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}.pr{grid-template-columns:1fr 62px 62px 44px;align-items:center}.stat div,.box{background:#0b1220;border:1px solid #334155;border-radius:8px;padding:8px}.stat b{display:block;font-size:1.5rem;color:#3df0ff}body{background:radial-gradient(ellipse at 15% 0,#2b4bd6aa,transparent 45%),radial-gradient(ellipse at 85% 0,#8a2be2aa,transparent 45%),radial-gradient(ellipse at 50% 45%,#ffb34733,transparent 60%),repeating-linear-gradient(90deg,#2a150c 0 58px,#351b0f 58px 116px,#1c0d07 116px 119px);background-attachment:fixed}
+h1{color:#ffe08a;text-shadow:0 3px 0 #6b3410,0 0 28px #ffb347}
+.wheel{border:16px solid #d9a441;box-shadow:0 0 0 6px #6b3f12,0 0 60px #ffcf6b}
+.wheel::before{content:"";position:absolute;inset:-14px;border-radius:50%;border:10px dotted #fff6d0;filter:drop-shadow(0 0 6px #ffd76a);z-index:1}
+.wheel::after{content:"ROSEMARY’S";position:absolute;inset:36%;border-radius:50%;background:#173a8a;border:6px solid #ffe08a;display:grid;place-items:center;font:clamp(.8rem,2.2vw,1.4rem) "Lilita One",system-ui;color:#fff;z-index:2}
+.pin{border-top-color:#ffd25a;filter:drop-shadow(0 3px 3px #000)}
+.wrap::after{content:"";position:absolute;left:25%;right:25%;bottom:-9%;height:11%;background:linear-gradient(#f2c566,#8a5a1c);border-radius:8px;z-index:-1}
+#studio{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;filter:brightness(.55) saturate(1.15);animation:camera 18s ease-in-out infinite alternate}
+@keyframes camera{to{transform:scale(1.08)}}
+.tv main{max-width:1100px;margin:56px auto 80px;background:#0b0618cc;border:4px solid #d9a441;border-radius:22px;box-shadow:0 0 50px #ffcf6b88,inset 0 0 60px #4b1d9a66;backdrop-filter:blur(3px);animation:entra .6s}
+@keyframes entra{from{opacity:0;transform:scale(.96)}}
+#live{position:fixed;top:14px;left:18px;background:#d3121f;padding:6px 14px;border-radius:6px;font-weight:800;animation:luce 1.6s infinite alternate}
+@keyframes luce{to{opacity:.6}}
+#barra{position:fixed;left:0;right:0;bottom:0;padding:12px;background:linear-gradient(#173a8a,#0b1b45);border-top:4px solid #d9a441;font:clamp(1rem,2vw,1.6rem) "Lilita One",system-ui;white-space:nowrap;overflow:hidden;z-index:10}
+</style></head><body><main id="app"></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -69,10 +83,22 @@ return`<h1>Pachinko</h1><div id="pk">${ids.map((u,n)=>`<b id="b${n}" style="left
 if(g===2){spinTo(r.i,W1.length);if(r.j!==undefined)setTimeout(()=>{app.innerHTML=`<h1>🔥 CRAZY TIME 🔥</h1>`+wheel(W2,COL);spinTo(r.j,W2.length)},6500);return`<h1>Crazy Wheel</h1>`+wheel(W1,COL)}
 setTimeout(()=>document.querySelectorAll(".tile").forEach((t,i)=>setTimeout(()=>{t.textContent=lab(r.grid[i]);t.style.background=r.grid[i]<0?"#e0262f":"#12964a"},i*150)),3000);
 return`<h1>Cash Hunt</h1><div class="grid">${opts(3).map(t=>`<div class="tile">${t}</div>`).join("")}</div>`}
-// ---------- presentatore: video presentatore.mp4 accanto al file index.html
-function presenter(){const w=document.querySelector&&document.querySelector(".wrap");if(!w)return;
-const v=document.createElement("video");v.muted=true;v.autoplay=true;v.playsInline=true;v.src="presentatore.mp4";v.onerror=()=>v.remove();
-v.style.cssText="position:absolute;left:-34%;bottom:0;height:90%;max-width:48%;object-fit:cover;border-radius:20px;z-index:3";w.appendChild(v)}
+// ---------- presentatore: presentatore.mp4 a tutto schermo, poi la ruota vera
+let V=null,VD=0;
+if(TV&&document.createElement){V=document.createElement("video");V.muted=true;V.playsInline=true;V.preload="auto";
+V.onloadedmetadata=()=>VD=Math.min(V.duration||0,10)*1000;V.onerror=()=>VD=0;V.src="presentatore.mp4";
+V.style.cssText="position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#000;z-index:50;transition:opacity .6s"}
+function presenter(){if(!V||!VD)return;V.currentTime=0;V.style.opacity=1;document.body.appendChild(V);V.play().catch(()=>V.remove());
+setTimeout(()=>V.style.opacity=0,VD-600);setTimeout(()=>V.remove(),VD)}
+// ---------- diretta TV: studio in movimento, maxischermo e striscia in basso
+let barra=null;
+if(TV&&document.createElement){document.body.className="tv";
+const s=document.createElement("video");s.id="studio";s.muted=true;s.loop=true;s.autoplay=true;s.playsInline=true;
+s.onerror=()=>{if(!s.dataset.b){s.dataset.b=1;s.src="presentatore.mp4";s.play().catch(()=>{})}};s.src="studio.mp4";document.body.appendChild(s);
+const d=document.createElement("div");d.id="live";d.textContent="● IN DIRETTA";document.body.appendChild(d);
+barra=document.createElement("div");barra.id="barra";document.body.appendChild(barra)}
+function striscia(){if(!barra)return;const nascondi=st.phase==="spin"||st.phase==="bonus"&&!st.done;
+barra.textContent="ROSEMARY’S CRAZY QUIZ"+(st.rd&&st.phase!=="lobby"?" · ROUND "+st.rd+" DI 4":"")+(nascondi?"":sorted().slice(0,3).map((p,i)=>" · "+(i+1)+"° "+p.name+" "+p.score).join(""))}
 // ---------- motore del gioco: gira sul computer della TV
 const set=s=>root.child("state").set({...s,rd,turn});
 let LP=[],used={};try{used=JSON.parse(localStorage.getItem("usate"))||{}}catch(e){}
@@ -83,7 +109,7 @@ if(turn===13){if(rd===4)return set({phase:"end",id:++rid});rd++;turn=0}
 const P=rd===1?pools:LP[rd-2],can=SEG.filter(c=>c==="Canzone"?songs.length:(P[c]||[]).length);if(!can.length)return set({phase:"end"});
 const c=shuf(can)[0],id=++rid;if(c!=="Canzone")turn++;set({phase:"spin",id,rd,seg:SEG.indexOf(c)});
 timer=setTimeout(()=>{if(c==="Canzone")return music(id);
-const r=(rd===1?pools:LP[rd-2])[c].pop();used[r[0]]=Date.now();try{localStorage.setItem("usate",JSON.stringify(used))}catch(e){}const o=shuf(r.slice(1));key=o.indexOf(r[1]);set({phase:"q",id,cat:c,q:r[0],o,at:NOW});timer=setTimeout(reveal,20500)},8300)}
+const r=(rd===1?pools:LP[rd-2])[c].pop();used[r[0]]=Date.now();try{localStorage.setItem("usate",JSON.stringify(used))}catch(e){}const o=shuf(r.slice(1));key=o.indexOf(r[1]);set({phase:"q",id,cat:c,q:r[0],o,at:NOW});timer=setTimeout(reveal,20500)},6500+VD)}
 function music(id){const t=songs.pop();set({phase:"music",id,n:++sn,song:SONGS.indexOf(t)})}
 function reveal(){if(st.phase!=="q"||scored===st.id)return;scored=st.id;clearTimeout(timer);
 const a=ans[st.id]||{},up={},pts={};
@@ -112,7 +138,7 @@ h=`<h2>Il vincitore è…</h2>`+wheel(names,COL);setTimeout(()=>{app.innerHTML=`
 if(p==="pick")h=`<h1>Bonus: ${GAMES[st.game]}</h1><h2>Scegliete dal telefono!</h2><p>Scelte: ${n}</p>`;
 if(p==="bonus")h=show();
 app.innerHTML=h;
-if(p==="spin"){spinTo(st.seg,SEG.length,2000);presenter()}
+if(p==="spin"){spinTo(st.seg,SEG.length,VD+80);presenter()}
 if(p==="lobby")new QRCode("qr",{text:location.href.split("#")[0],width:240,height:240})}
 // ---------- regia (presentatore e DJ)
 const send=c=>root.child("cmd").set({c,t:Math.random()});
@@ -150,5 +176,5 @@ if(TV){fresh();root.set({state:{phase:"lobby"}})}
 root.on("value",s=>{const d=s.val()||{};st=d.state||{phase:"lobby"};pl=d.players||{};ans=d.answers||{};buzz=d.buzz||{};
 if(!TV)return RG?regia():phone();
 if(d.cmd&&d.cmd.t!==last){last=d.cmd.t;return setTimeout(()=>run(d.cmd.c),0)}
-tv();const ids=Object.keys(pl),a=ans[st.id]||{};if(ids.length&&ids.every(u=>a[u])){if(st.phase==="q")setTimeout(reveal,0);if(st.phase==="pick")setTimeout(resolve,0)}});
+tv();striscia();const ids=Object.keys(pl),a=ans[st.id]||{};if(ids.length&&ids.every(u=>a[u])){if(st.phase==="q")setTimeout(reveal,0);if(st.phase==="pick")setTimeout(resolve,0)}});
 </script></body></html>
